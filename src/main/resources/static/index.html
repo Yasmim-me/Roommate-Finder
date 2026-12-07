@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Find verified CSUSM roommates and housing.">
+    <title>Roommate Finder</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main id="auth-view" class="auth-shell">
+    <section class="brand-panel">
+        <p class="eyebrow">CSUSM STUDENTS ONLY</p>
+        <h1>Find a place.<br>Meet your people.</h1>
+        <p>Verified campus housing connections built around your budget, location, and living preferences.</p>
+        <div class="trust-row"><span>✓ Verified email</span><span>✓ Private matching</span><span>✓ Safety reporting</span></div>
+    </section>
+    <section class="auth-card" aria-labelledby="auth-title">
+        <div class="logo-mark" aria-hidden="true">RF</div>
+        <h2 id="auth-title">Welcome to Roommate Finder</h2>
+        <p class="muted">Use your university email to continue.</p>
+        <div class="segmented" role="tablist" aria-label="Account action">
+            <button id="login-tab" class="active" type="button" role="tab">Log in</button>
+            <button id="register-tab" type="button" role="tab">Register</button>
+        </div>
+        <form id="auth-form">
+            <label>CSUSM email
+                <input id="auth-email" type="email" autocomplete="email" placeholder="student@csusm.edu" required>
+            </label>
+            <label>Password
+                <input id="auth-password" type="password" minlength="6" autocomplete="current-password" required>
+            </label>
+            <button id="auth-submit" class="primary wide" type="submit">Log in</button>
+        </form>
+        <p id="auth-help" class="fine-print">Only verified <strong>@csusm.edu</strong> accounts can enter.</p>
+    </section>
+</main>
+
+<div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+        <a class="brand" href="#discover"><span class="logo-mark small">RF</span><span>Roommate Finder</span></a>
+        <nav id="main-nav" aria-label="Primary navigation">
+            <button data-view="discover" class="active">Discover</button>
+            <button data-view="profile">Profile</button>
+            <button data-view="posts">Housing Posts</button>
+            <button data-view="matches">Matches</button>
+            <button data-view="messages">Messages</button>
+        </nav>
+        <div class="account-menu"><span id="account-email"></span><button id="logout-btn" class="ghost">Log out</button></div>
+    </header>
+
+    <main class="content">
+        <section id="discover-view" class="view">
+            <div class="page-heading">
+                <div><p class="eyebrow">CAMPUS COMMUNITY</p><h1>Discover your next roommate</h1><p>Filter verified profiles and housing listings by what matters to you.</p></div>
+            </div>
+            <form id="filter-form" class="filter-card">
+                <label>City<input name="city" placeholder="San Marcos"></label>
+                <label>Maximum rent<input name="maxRent" type="number" min="0" placeholder="1400"></label>
+                <label>Bedrooms<input name="bedrooms" type="number" min="0" placeholder="2"></label>
+                <label>Pets<input name="pets" placeholder="Cat friendly or N/A"></label>
+                <label>Allergies<input name="allergies" placeholder="N/A"></label>
+                <label>Gender<input name="gender" placeholder="Any preference"></label>
+                <div class="filter-actions"><button class="primary" type="submit">Find matches</button><button id="clear-filters" class="ghost" type="button">Clear</button></div>
+            </form>
+            <h2 class="section-title">Roommate profiles</h2>
+            <div id="profile-results" class="card-grid"></div>
+            <h2 class="section-title">Housing posts</h2>
+            <div id="post-results" class="card-grid"></div>
+        </section>
+
+        <section id="profile-view" class="view hidden">
+            <div class="page-heading"><div><p class="eyebrow">YOUR DETAILS</p><h1>Roommate profile</h1><p>Save a draft anytime. Mark it complete to appear in search.</p></div></div>
+            <form id="profile-form" class="form-card two-column">
+                <label>Name<input name="name" placeholder="Your name"></label>
+                <label>City<input name="city" placeholder="General city only"></label>
+                <label>Pets<input name="pets" placeholder="Enter N/A if none"></label>
+                <label>Allergies<input name="allergies" placeholder="Enter N/A if none"></label>
+                <label>Monthly rent budget<input name="rent" type="number" min="0"></label>
+                <label>Bedrooms<input name="bedrooms" type="number" min="0"></label>
+                <label>Gender<input name="gender" placeholder="Your preference"></label>
+                <label>Photo URL<input name="photo" type="url" placeholder="https://..."></label>
+                <label class="full">Or choose a photo<input id="profile-photo-file" type="file" accept="image/*"><span class="field-help">Images are compressed by your browser before saving.</span></label>
+                <div class="full form-actions"><button id="save-draft" class="ghost" type="button">Save draft</button><button class="primary" type="submit">Save completed profile</button></div>
+            </form>
+        </section>
+
+        <section id="posts-view" class="view hidden">
+            <div class="page-heading"><div><p class="eyebrow">HOUSING FEED</p><h1>Housing posts</h1><p>Create a listing or browse verified student posts.</p></div><button id="toggle-post-form" class="primary">Create post</button></div>
+            <form id="post-form" class="form-card two-column hidden">
+                <label>Name<input name="name" required></label><label>City<input name="city" required></label>
+                <label>Pets<input name="pets" placeholder="N/A" required></label><label>Allergies<input name="allergies" placeholder="N/A" required></label>
+                <label>Monthly rent<input name="rent" type="number" min="0" required></label><label>Bedrooms<input name="bedrooms" type="number" min="0" required></label>
+                <label>Gender<input name="gender" required></label><label>Photo URL<input name="photo" type="url" placeholder="https://..."></label>
+                <label class="full">Or choose a photo<input id="post-photo-file" type="file" accept="image/*"></label>
+                <div class="full form-actions"><button id="cancel-post" class="ghost" type="button">Cancel</button><button class="primary" type="submit">Publish post</button></div>
+            </form>
+            <div id="all-posts" class="card-grid"></div>
+        </section>
+
+        <section id="matches-view" class="view hidden">
+            <div class="page-heading"><div><p class="eyebrow">CONNECTIONS</p><h1>Your matches</h1><p>Accept a request before private messages are enabled.</p></div></div>
+            <div id="match-list" class="stack-list"></div>
+        </section>
+
+        <section id="messages-view" class="view hidden">
+            <div class="page-heading"><div><p class="eyebrow">PRIVATE CHAT</p><h1>Direct messages</h1><p>Choose an accepted match to start a conversation.</p></div></div>
+            <div class="chat-layout">
+                <aside id="conversation-list" class="conversation-list"></aside>
+                <section class="chat-card">
+                    <div id="chat-heading" class="chat-heading">Select a conversation</div>
+                    <div id="message-list" class="message-list"></div>
+                    <form id="message-form" class="message-form">
+                        <input id="message-input" placeholder="Write a message…" disabled>
+                        <button class="primary" type="submit" disabled>Send</button>
+                    </form>
+                </section>
+            </div>
+        </section>
+    </main>
+</div>
+
+<dialog id="report-dialog">
+    <form id="report-form" method="dialog">
+        <h2>Report inappropriate behavior</h2>
+        <p class="muted">Describe what happened. Reports are timestamped for review.</p>
+        <textarea id="report-reason" rows="5" maxlength="1000" required></textarea>
+        <div class="form-actions"><button id="cancel-report" class="ghost" type="button">Cancel</button><button class="danger" type="submit">Submit report</button></div>
+    </form>
+</dialog>
+</body>
+</html>

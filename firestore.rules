@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@csusm[.]edu$');
+    }
+
+    match /User/{userId} {
+      allow read, create, update: if verifiedStudent() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /UserProfile/{userId} {
+      allow read: if verifiedStudent();
+      allow create, update: if verifiedStudent()
+        && request.auth.uid == userId
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if verifiedStudent() && request.auth.uid == userId;
+    }
+
+    match /HousingPost/{postId} {
+      allow read: if verifiedStudent();
+      allow create: if verifiedStudent() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if verifiedStudent() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /MatchRequest/{matchId} {
+      allow read: if verifiedStudent()
+        && (resource.data.senderId == request.auth.uid || resource.data.receiverId == request.auth.uid);
+      allow create: if verifiedStudent()
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.receiverId != request.auth.uid
+        && request.resource.data.status == 'PENDING';
+      allow update: if verifiedStudent()
+        && resource.data.receiverId == request.auth.uid
+        && resource.data.status == 'PENDING'
+        && request.resource.data.senderId == resource.data.senderId
+        && request.resource.data.receiverId == resource.data.receiverId
+        && request.resource.data.status in ['ACCEPTED', 'DECLINED'];
+      allow delete: if false;
+    }
+
+    match /Message/{messageId} {
+      allow read: if verifiedStudent()
+        && (
+          (resource.data.matchRequestId is string
+            && request.auth.uid in [
+              get(/databases/$(database)/documents/MatchRequest/$(resource.data.matchRequestId)).data.senderId,
+              get(/databases/$(database)/documents/MatchRequest/$(resource.data.matchRequestId)).data.receiverId
+            ])
+          || (resource.data.recordType == 'REPORT' && resource.data.senderId == request.auth.uid)
+        );
+      allow create: if verifiedStudent()
+        && request.resource.data.senderId == request.auth.uid
+        && (
+          (request.resource.data.recordType == 'REPORT'
+            && request.resource.data.targetUserId != request.auth.uid
+            && request.resource.data.content.size() > 0)
+          ||
+          (request.resource.data.recordType == 'MESSAGE'
+            && get(/databases/$(database)/documents/MatchRequest/$(request.resource.data.matchRequestId)).data.status == 'ACCEPTED'
+            && request.auth.uid in [
+              get(/databases/$(database)/documents/MatchRequest/$(request.resource.data.matchRequestId)).data.senderId,
+              get(/databases/$(database)/documents/MatchRequest/$(request.resource.data.matchRequestId)).data.receiverId
+            ]
+            && request.resource.data.receiverId in [
+              get(/databases/$(database)/documents/MatchRequest/$(request.resource.data.matchRequestId)).data.senderId,
+              get(/databases/$(database)/documents/MatchRequest/$(request.resource.data.matchRequestId)).data.receiverId
+            ])
+        );
+      allow update, delete: if false;
+    }
+  }
+}
