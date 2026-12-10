@@ -4,12 +4,18 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
-    
+        {
+            "type": "java",
+            "name": "RoommateFinderApplication",
+            "request": "launch",
+            "mainClass": "com.roommatefinder.RoommateFinderApplication",
+            "projectName": "com.roommatefinder-roommate-finder"
+        },
         {
             "type": "msedge",
             "request": "launch",
             "name": "Open createAccount.html",
-            "file": "/Users/mariamoore/Final Roommate Finder/Roommate-Finder/createAccount.html"
+            "url": "http://localhost:8080/createAccount.html"
         }
     ]
 }
