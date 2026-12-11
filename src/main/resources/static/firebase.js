@@ -47,7 +47,6 @@ export async function saveStudentProfile(profileData) {
     }, { merge: true });
 }
 
-// 4. Load all profiles for the Main Feed
 export async function getAllProfiles() {
     const snapshot = await getDocs(collection(db, "UserProfile"));
     return snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
