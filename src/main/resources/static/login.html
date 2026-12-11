@@ -5,6 +5,10 @@
 
 <title>Roommate Finder Log in</title> 
 <link rel="stylesheet" href="styles.css"> 
+<style>
+    body { text-align: center; }
+</style>
+
    </head>  
    <body>  
 
@@ -15,7 +19,7 @@
     Enter your CSUSM email address:
     </p>
     <!--<button type="button" onclick="alert('temporary fake button lol')">Verify Student Status</button>-->
-    <form action="sendEmail"
+    <form id="loginForm">
       <div class="login">
           <input type="text" placeholder="Enter your CSUSM email"
           required>
@@ -28,9 +32,20 @@
    <label><input type="checkbox"> Remember me</label>
    <a href="#">Forgot Password?</a><!--forgot password link, no link yet-->
 </div>
-    <button type="submit" class="button">Enter</button> 
+
+ <script>
+    document.getElementById("loginForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        window.location.href = "FeedPage.html";
+    });
+</script>
+    <button type="submit" class="button">Enter
+
+    </button> 
+    </form>
 <a href="createAccount.html">Create an Account</a>
  
        </body>  
+      
 
 </html>
