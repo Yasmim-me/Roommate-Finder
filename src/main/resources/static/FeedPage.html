@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Feed</title>
+    <link rel="stylesheet" href="styles.css">
+
+
+
+
+
+
+</head>
+<body class="feed-page">
+<header><h1>Feed</h1></header>
+
+<nav>
+    <a href="FeedPage.html">🏠 Home</a>
+    <button data-soon="Create post">➕ Create post</button>
+    <a href="EditProfile.html">👤 Profile</a>
+</nav>
+
+<main id="feed"></main>
+
+<button id="help" data-soon="Help">❓ Help</button>
+<button id="messages" data-soon="Messages">💬 Messages</button>
+
+<script>
+  // Sample posts. Later these come from your database.
+const posts = [
+    { name: "CSUSM Student", icon: "📚", color: "#cfe3f5", text: "Room open near campus for spring!" },
+    { name: "CSUSM Student", icon: "📚", color: "#cfe3f5", text: "Looking for a pet-friendly roommate." },
+    { name: "CSUSM Student", icon: "📚", color: "#cfe3f5", text: "Quiet study person seeking the same." }
+];
+const feed = document.getElementById("feed");
+
+for (const post of posts) {
+    const card = document.createElement("article");
+    card.innerHTML = `
+    <h2></h2>
+    <div class="photo"></div>
+    <p></p>
+    <div class="actions">
+        <button class="comment">Comment</button>
+        <button class="share">Share</button>
+    </div>
+    <div class="list"></div>
+    <form class="comments" hidden>
+        <input aria-label="Write a comment" placeholder="Write a comment" required>
+        <button>Post</button>
+    </form>`;
+    // textContent keeps typed text from being run as code
+    card.querySelector("h2").textContent = post.name;
+    card.querySelector(".photo").textContent = post.icon;
+    card.querySelector(".photo").style.background = post.color;
+    card.querySelector("p").textContent = post.text;
+
+    const form = card.querySelector("form");
+    card.querySelector(".comment").onclick = () => { form.hidden = !form.hidden; };
+    form.onsubmit = (event) => {
+    event.preventDefault();
+    const line = document.createElement("p");
+    line.textContent = "You: " + form.querySelector("input").value;
+    card.querySelector(".list").append(line);
+    form.reset();
+    };
+    card.querySelector(".share").onclick = async () => {
+    try {
+        await navigator.clipboard.writeText(location.href);
+        alert("Link to the feed copied!");
+    } catch {
+        alert("Couldn't copy. Copy the address bar instead.");
+    }
+    };
+    feed.append(card);
+}
+
+document.querySelectorAll("[data-soon]").forEach((button) => {
+    button.onclick = () => alert(button.dataset.soon + " is coming soon.");
+});
+</script>
+
+<script type="module">
+  // Firebase imports and code
+</script>
+
+</body>
+</html>

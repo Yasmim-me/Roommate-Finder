@@ -36,12 +36,17 @@
 
     </form>
 
-    <form action="creatAccount">
-      <button type ="submit">Create Account</button>
+
+    <button type="submit" form="createAccount">Create Account
       
-    </form>
+    </button>
 
-
+<script>
+      document.getElementById("createAccount").addEventListener("submit", (event) => {
+        event.preventDefault();
+        window.location.href = "FeedPage.html";
+      });
+    </script>
  
        </body>  
 </html>
